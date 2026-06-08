@@ -1,0 +1,15 @@
+env: dev
+
+storage:
+  account_name: "your_adls_account"
+  local_mode: true           # set false on Databricks
+  minio_endpoint: "http://localhost:9000"
+  minio_access_key: "minioadmin"
+  minio_secret_key: "minioadmin"
+
+databricks:
+  host: "https://your-workspace.azuredatabricks.net"
+  # token: set via PLATFORM_DATABRICKS__TOKEN env var
+
+quality:
+  fail_on_error: true

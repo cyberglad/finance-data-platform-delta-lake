@@ -1,0 +1,24 @@
+{
+  "name": "bronze_market_risk",
+  "schedule": {
+    "quartz_cron_expression": "0 0 6 * * ?",
+    "timezone_id": "Europe/Zurich",
+    "pause_status": "UNPAUSED"
+  },
+  "tasks": [
+    {
+      "task_key": "ingest",
+      "description": "Ingest market risk positions to Bronze",
+      "python_wheel_task": {
+        "package_name": "finance_platform",
+        "entry_point": "bronze_market_risk",
+        "parameters": ["--source", "abfss://landing@storage.dfs.core.windows.net/market_risk/"]
+      },
+      "existing_cluster_id": "{{cluster_id}}",
+      "libraries": [{"whl": "dist/finance_platform-*.whl"}],
+      "timeout_seconds": 3600,
+      "max_retries": 2
+    }
+  ],
+  "tags": {"domain": "market_risk", "layer": "bronze", "team": "data-engineering"}
+}
