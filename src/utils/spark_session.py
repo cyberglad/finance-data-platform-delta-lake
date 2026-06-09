@@ -1,4 +1,4 @@
-"""Spark session factory — local Docker or Databricks."""
+"""Spark session factory — local disk or Databricks."""
 from __future__ import annotations
 import os
 from pyspark.sql import SparkSession
@@ -7,23 +7,18 @@ from pyspark.sql import SparkSession
 def get_spark(app_name: str = "FinancePlatform", local_mode: bool = True) -> SparkSession:
     if _is_databricks():
         return SparkSession.getActiveSession()
-    builder = (
+
+    return (
         SparkSession.builder.appName(app_name)
+        .master("local[*]")
+        .config("spark.jars.packages", "io.delta:delta-spark_2.12:3.1.0")
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
         .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
         .config("spark.sql.adaptive.enabled", "true")
         .config("spark.sql.adaptive.coalescePartitions.enabled", "true")
+        .config("spark.sql.shuffle.partitions", "4")
+        .getOrCreate()
     )
-    if local_mode:
-        builder = (
-            builder.master("local[*]")
-            .config("spark.hadoop.fs.s3a.endpoint", "http://localhost:9000")
-            .config("spark.hadoop.fs.s3a.access.key", "minioadmin")
-            .config("spark.hadoop.fs.s3a.secret.key", "minioadmin")
-            .config("spark.hadoop.fs.s3a.path.style.access", "true")
-            .config("spark.hadoop.fs.s3a.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem")
-        )
-    return builder.getOrCreate()
 
 
 def _is_databricks() -> bool:
